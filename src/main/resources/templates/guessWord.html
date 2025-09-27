@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org/">
+<head>
+    <meta charset="UTF-8" />
+    <title>Guess the Word</title>
+    <style>
+        @font-face {
+            font-family: jjk;
+            src: url("/images/Jujutsu Kaisen.ttf");
+        }
+        body{
+            background-image: url("/images/jjk_background.jpg");
+            background-size: cover;
+            background-repeat: no-repeat;
+        }
+        .container{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .letter-box-group {
+            display: flex;
+            gap: 8px;
+        }
+        .letter-box {
+            width: 40px;
+            height: 40px;
+            font-family: jjk;
+            font-size: 2rem;
+            text-align: center;
+            border: 2px solid #333;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: #fff;
+        }
+        .letter-box:focus {
+            border-color: #00aaff;
+        }
+        .greenBox { background-color: #3ED33B; border: 3px solid #26A124; color: black; padding: 5px; margin: 2px; display: inline-block; width: 40px; text-align: center; font-family: jjk;}
+        .yellowBox { background-color: #EDCC22; border: 3px solid #5C5115;color: black; padding: 5px; margin: 2px; display: inline-block; width: 40px; text-align: center; font-family: jjk}
+        .redBox { background-color: red; border: 3px solid #B51B1B; color: black; padding: 5px; margin: 2px; display: inline-block; width: 40px; text-align: center; font-family: jjk}
+        #results{
+            width: fit-content;
+            margin: 0 auto;
+            margin-top: 10px
+        }
+        <img src="../images/jjk_background.jpg"/><img src="../images/jjk_background.jpg"/></style>
+</head>
+<body>
+<h1 class="container" style="font-family: jjk; font-size: 6rem; color: black; text-shadow:
+     -2px -2px 0 darkmagenta,
+      2px -2px 0 darkmagenta,
+     -2px  2px 0 darkmagenta,
+      2px  2px 0 darkmagenta;">Jujutsu Kaisen</h1>
+<form id="wordForm" class="container">
+    <input class="letter-box" type="text" maxlength="1" id="letter1" required />
+    <input class="letter-box" type="text" maxlength="1" id="letter2" required />
+    <input class="letter-box" type="text" maxlength="1" id="letter3" required />
+    <input class="letter-box" type="text" maxlength="1" id="letter4" required />
+    <input class="letter-box" type="text" maxlength="1" id="letter5" required />
+    <input class="letter-box" type="text" maxlength="1" id="letter6" required />
+    <button type="submit">Submit</button>
+</form>
+
+<div id="results"></div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    document.querySelectorAll('.letter-box').forEach((input, idx, inputs) => {
+        input.addEventListener('input', function () {
+            if (this.value.length === this.maxLength && idx < inputs.length - 1){
+                inputs[idx + 1].focus();
+            }else if(this.value.length === 0 && idx > 0){
+                inputs[idx - 1].focus();
+            }
+        })
+    })
+    $('#wordForm').submit(function(event) {
+        event.preventDefault();
+        const word = [
+            $('#letter1').val(),
+            $('#letter2').val(),
+            $('#letter3').val(),
+            $('#letter4').val(),
+            $('#letter5').val(),
+            $('#letter6').val()
+        ].join('');
+
+        $.post('/api/words/guess', { word: word })
+            .done(function(colorList) {
+                // colorList is the list returned from backend, e.g. ["greenBox", "redBox", ...]
+                let html = '<div>';
+                for (let i = 0; i < colorList.length; i++) {
+                    // Create a span with the color class and letter inside
+                    html += `<span class="${colorList[i]} letter-box">${word[i]}</span>`;
+                }
+                html += '</div>';
+                $('#results').append(html);
+            })
+            .fail(function() {
+                alert('Error processing guess');
+            });
+    });
+</script>
+</body>
+</html>
